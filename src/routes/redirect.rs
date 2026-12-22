@@ -3,6 +3,7 @@ use axum::response::Redirect;
 use axum::{
     extract::{Path, State},
     routing::get,
+    Router,
 };
 pub fn router() -> Router<AppState> {
     Router::new().route("/{code}", get(redirect))
