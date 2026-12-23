@@ -1,6 +1,6 @@
 use crate::{db::Database, error::AppError};
 use nanoid::nanoid;
-use sqlx::{error::DatabaseError, FromRow};
+use sqlx::FromRow;
 use time::{format_description::well_known::Rfc3339, OffsetDateTime, UtcOffset};
 use url::Url;
 
@@ -41,7 +41,7 @@ pub fn validate_code(input: &str) -> Result<String, AppError> {
     }
     if !code
         .chars()
-        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '-')
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
     {
         return Err(AppError::BadRequest(
             "code may contain only letters, digits, '-' and '_'",
@@ -109,11 +109,11 @@ pub async fn create(
 }
 pub async fn find(db: &Database, code: &str) -> Result<Option<LinkRecord>, AppError> {
     let record = sqlx::query_as::<_, LinkRecord>(
-        "SELECT code, target_url, clicks, expires_at, created_at FROM links WHERE code = ?"
-    ),
+        "SELECT code, target_url, clicks, expires_at, created_at FROM links WHERE code = ?",
+    )
     .bind(code)
-        .fetch_optional(db.pool())
-        .await?;
+    .fetch_optional(db.pool())
+    .await?;
     Ok(record)
 }
 pub async fn resolve_and_count(db: &Database, code: &str) -> Result<ResolveResult, AppError> {
