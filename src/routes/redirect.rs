@@ -1,4 +1,8 @@
-use crate::{error::AppError, services::links, AppState};
+use crate::{
+    error::AppError,
+    services::links::{self, ResolveResult},
+    AppState,
+};
 use axum::response::Redirect;
 use axum::{
     extract::{Path, State},
@@ -13,9 +17,9 @@ async fn redirect(
     State(state): State<AppState>,
     Path(code): Path<String>,
 ) -> Result<Redirect, AppError> {
-    let target_url = links::resolve_and_count(&state.db, &code)
-        .await?
-        .ok_or(AppError::NotFound)?;
-
-    Ok(Redirect::to(&target_url))
+    match links::resolve_and_count(&state.db, &code).await? {
+        ResolveResult::Found(target_url) => Ok(Redirect::to(&target_url)),
+        ResolveResult::Expired => Err(AppError::Gone),
+        ResolveResult::NotFound => Err(AppError::NotFound),
+    }
 }

@@ -23,14 +23,20 @@ async fn create(
     Json(payload): Json<CreateLink>,
 ) -> Result<(StatusCode, Json<CreatedLink>), AppError> {
     let target_url = links::validate_url(&payload.url)?;
-    let code = links::create(&state.db, &target_url).await?;
-
+    let (code, expires_at) = links::create(
+        &state.db,
+        &target_url,
+        payload.code.as_deref(),
+        payload.expires_at.as_deref(),
+    )
+    .await?;
     Ok((
         StatusCode::CREATED,
         Json(CreatedLink {
             short_url: format!("{}/{code}", state.base_url),
             code,
             target_url,
+            expires_at,
         }),
     ))
 }
@@ -48,6 +54,7 @@ async fn details(
         code: record.code,
         target_url: record.target_url,
         clicks: record.clicks,
+        expires_at: record.expires_at,
         created_at: record.created_at,
     }))
 }

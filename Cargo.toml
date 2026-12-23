@@ -9,4 +9,5 @@ nanoid = "0.4"
 serde = { version = "1", features = ["derive"]}
 sqlx = {version = "0.8.6", features = ["runtime-tokio-rustls", "sqlite"]}
 tokio = {version = "1", features = ["macros", "rt-multi-thread", "net", "signal"]}
+time = { version = "0.3", features = ["parsing", "formatting"]}
 url = "2"
